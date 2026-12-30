@@ -33,7 +33,6 @@ jobs:
             infra/terraform.tfstate
   apply:
     needs: plan
-    environment: prod
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
