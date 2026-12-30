@@ -1,0 +1,29 @@
+name: pipeline
+
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: opentofu/setup-opentofu@v2
+        with:
+          tofu_wrapper: false
+      - run: bash waechter/basis.sh
+        env:
+          VORHER: ${{ github.event.before }}
+      - run: tofu init
+        working-directory: infra
+      - run: tofu plan -out plan.bin
+        working-directory: infra
+      - run: tofu show -json plan.bin > plan.json
+        working-directory: infra
+      - run: python3 ../waechter/plan_pruefer.py plan.json
+        working-directory: infra
