@@ -27,3 +27,29 @@ jobs:
         working-directory: infra
       - run: python3 ../waechter/plan_pruefer.py plan.json
         working-directory: infra
+      - uses: actions/upload-artifact@v7
+        with:
+          name: geprueft
+          path: |
+            infra/plan.bin
+            infra/terraform.tfstate
+  apply:
+    needs: plan
+    environment: prod
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: opentofu/setup-opentofu@v2
+        with:
+          tofu_wrapper: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: geprueft
+          path: infra
+      - run: tofu init
+        working-directory: infra
+      - run: tofu apply plan.bin
+        working-directory: infra
