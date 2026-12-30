@@ -1,6 +1,6 @@
 variable "umgebung" {
   type    = string
-  default = "test"
+  default = "prod"
 }
 
 variable "subnetze" {
